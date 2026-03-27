@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dropthe - Python SDK for DropThe.org Entity Data</title>
+    <meta name="description" content="Python SDK for DropThe.org. Access 1.9 million entities across movies, people, companies, crypto, games, universities, and more.">
+    <link rel="canonical" href="https://arnaudleroy-studio.github.io/dropthe-python/">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-alt: #f6f8fa;
+            --bg-code: #f0f2f5;
+            --text: #1a1a2e;
+            --text-muted: #57606a;
+            --border: #d0d7de;
+            --accent: #007BFF;
+            --accent-hover: #0056b3;
+            --link: #0969da;
+            --tag-bg: #ddf4ff;
+            --tag-text: #0969da;
+            --syntax-keyword: #cf222e;
+            --syntax-string: #0a3069;
+            --syntax-comment: #6e7781;
+            --syntax-func: #8250df;
+            --syntax-number: #0550ae;
+            --table-stripe: #f6f8fa;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0d1117;
+                --bg-alt: #161b22;
+                --bg-code: #1c2128;
+                --text: #e6edf3;
+                --text-muted: #8b949e;
+                --border: #30363d;
+                --accent: #58a6ff;
+                --accent-hover: #79c0ff;
+                --link: #58a6ff;
+                --tag-bg: #1f3a5f;
+                --tag-text: #58a6ff;
+                --syntax-keyword: #ff7b72;
+                --syntax-string: #a5d6ff;
+                --syntax-comment: #8b949e;
+                --syntax-func: #d2a8ff;
+                --syntax-number: #79c0ff;
+                --table-stripe: #161b22;
+                --shadow: 0 1px 3px rgba(0,0,0,0.3);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--link);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 32px 0 24px;
+        }
+
+        header .container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .header-left h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-left h1 code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-weight: 600;
+        }
+
+        .header-left .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            border: 1px solid var(--border);
+        }
+
+        .header-links {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+            align-items: center;
+            padding-top: 8px;
+        }
+
+        .header-links a {
+            font-size: 14px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+
+        .header-links a:hover {
+            background: var(--bg-alt);
+            text-decoration: none;
+        }
+
+        .header-links a.primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .header-links a.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Navigation */
+        nav {
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-alt);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        nav .container {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        nav a {
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            color: var(--text);
+            text-decoration: none;
+            border-bottom-color: var(--border);
+        }
+
+        /* Main content */
+        main {
+            padding: 40px 0 80px;
+        }
+
+        section {
+            margin-bottom: 48px;
+        }
+
+        section:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            margin-top: 24px;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 13.5px;
+        }
+
+        p code, li code, td code {
+            background: var(--bg-code);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 85%;
+            border: 1px solid var(--border);
+        }
+
+        /* Syntax highlighting */
+        .kw { color: var(--syntax-keyword); }
+        .s { color: var(--syntax-string); }
+        .c { color: var(--syntax-comment); font-style: italic; }
+        .fn { color: var(--syntax-func); }
+        .n { color: var(--syntax-number); }
+        .sh { color: var(--text-muted); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-alt);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+        }
+
+        tr:nth-child(even) {
+            background: var(--table-stripe);
+        }
+
+        /* Install block */
+        .install-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+        }
+
+        .install-block code {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .install-block .dollar {
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .copy-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-alt);
+        }
+
+        /* API reference cards */
+        .api-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .api-card-header {
+            background: var(--bg-alt);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .api-card-header code {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .api-card-header .returns {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-left: auto;
+        }
+
+        .api-card-body {
+            padding: 16px 20px;
+        }
+
+        .api-card-body p {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .api-card-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .param-list {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0 0;
+        }
+
+        .param-list li {
+            font-size: 13px;
+            padding: 4px 0;
+            color: var(--text-muted);
+        }
+
+        .param-list li code {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        footer a {
+            color: var(--text-muted);
+        }
+
+        footer a:hover {
+            color: var(--text);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header .container {
+                flex-direction: column;
+            }
+
+            .header-links {
+                padding-top: 0;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .api-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .api-card-header .returns {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-left">
+            <h1><code>dropthe</code></h1>
+            <p class="subtitle">Python SDK for DropThe.org entity data</p>
+            <div class="header-badges">
+                <span class="badge">v0.1.0</span>
+                <span class="badge">Python 3.9+</span>
+                <span class="badge">MIT License</span>
+            </div>
+        </div>
+        <div class="header-links">
+            <a href="https://pypi.org/project/dropthe/" rel="nofollow noopener noreferrer" target="_blank">PyPI</a>
+            <a href="https://github.com/arnaudleroy-studio/dropthe-python" target="_blank">GitHub</a>
+            <a href="https://dropthe.org" class="primary" rel="noopener" target="_blank">DropThe.org</a>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <div class="container">
+        <a href="#installation">Installation</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#datasets">Datasets</a>
+        <a href="#api">API Reference</a>
+        <a href="#client">Client</a>
+        <a href="#pandas">Pandas</a>
+        <a href="#links">Links</a>
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+
+        <!-- Overview -->
+        <section>
+            <p>Access 1.9 million entities across movies, people, companies, crypto, games, universities, and more. All connected by 2.18 million knowledge graph links.</p>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="number">1.9M</div>
+                    <div class="label">Entities</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">2.18M</div>
+                    <div class="label">Graph Links</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">9</div>
+                    <div class="label">Entity Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">6</div>
+                    <div class="label">Open Datasets</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Installation -->
+        <section id="installation">
+            <h2>Installation</h2>
+
+            <div class="install-block">
+                <code><span class="dollar">$ </span>pip install dropthe</code>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText('pip install dropthe')">Copy</button>
+            </div>
+
+            <p>For pandas DataFrame support:</p>
+
+            <div class="install-block">
+                <code><span class="dollar">$ </span>pip install dropthe[pandas]</code>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText('pip install dropthe[pandas]')">Copy</button>
+            </div>
+
+            <p><strong>Requirements:</strong> Python 3.9 or later. The only required dependency is <code>httpx</code>.</p>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quickstart">
+            <h2>Quick Start</h2>
+
+            <pre><code><span class="kw">import</span> dropthe
+
+<span class="c"># Search any entity across all datasets</span>
+results = dropthe.<span class="fn">search</span>(<span class="s">"Inception"</span>)
+<span class="kw">print</span>(results[<span class="n">0</span>][<span class="s">"name"</span>])  <span class="c"># Inception</span>
+
+<span class="c"># Get a specific entity by slug</span>
+btc = dropthe.<span class="fn">entity</span>(<span class="s">"bitcoin"</span>)
+<span class="kw">print</span>(btc[<span class="s">"name"</span>])  <span class="c"># Bitcoin</span>
+
+<span class="c"># Load top movies by popularity</span>
+top_movies = dropthe.<span class="fn">movies</span>(limit=<span class="n">10</span>)
+
+<span class="c"># Load crypto data</span>
+top_crypto = dropthe.<span class="fn">crypto</span>(limit=<span class="n">10</span>)
+
+<span class="c"># Companies, games, universities</span>
+top_companies = dropthe.<span class="fn">companies</span>(limit=<span class="n">10</span>)
+top_games = dropthe.<span class="fn">games</span>(limit=<span class="n">10</span>)
+unis = dropthe.<span class="fn">universities</span>(limit=<span class="n">10</span>)</code></pre>
+
+            <p>Data is loaded from <a href="https://github.com/arnaudleroy-studio/dropthe-datasets-public" target="_blank">open CSV datasets on GitHub</a> and cached in memory after the first call.</p>
+        </section>
+
+        <!-- Datasets -->
+        <section id="datasets">
+            <h2>Available Datasets</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Function</th>
+                        <th>Records</th>
+                        <th>Columns</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Movies</strong></td>
+                        <td><code>dropthe.movies()</code></td>
+                        <td>154,965</td>
+                        <td>name, slug, rating, vote_count, release_date, language, genres, runtime_min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Crypto</strong></td>
+                        <td><code>dropthe.crypto()</code></td>
+                        <td>15,261</td>
+                        <td>name, slug, symbol, current_price, all_time_high, ath_date, pct_of_ath</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Companies</strong></td>
+                        <td><code>dropthe.companies()</code></td>
+                        <td>19,181</td>
+                        <td>name, slug, country, founded, industry, employees</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Games</strong></td>
+                        <td><code>dropthe.games()</code></td>
+                        <td>19,189</td>
+                        <td>name, slug, rating, release_date, genres, platforms, developers, rating_count</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Universities</strong></td>
+                        <td><code>dropthe.universities()</code></td>
+                        <td>27,099</td>
+                        <td>name, slug, country, city, founded, type, students</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Streaming</strong></td>
+                        <td><code>dropthe.streaming()</code></td>
+                        <td>1,938</td>
+                        <td>service, country, titles available</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>All data is sourced from authoritative APIs (TMDb, CoinGecko, Wikidata, IGDB) and enriched by DropThe's entity resolution pipeline. See the <a href="https://dropthe.org/good/methodology/" target="_blank" rel="noopener">methodology</a> for details.</p>
+        </section>
+
+        <!-- API Reference -->
+        <section id="api">
+            <h2>API Reference</h2>
+
+            <h3>Module Functions</h3>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.search(query, *, type=None, limit=20)</code>
+                    <span class="returns">list[dict]</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Search across all datasets by name. Case-insensitive substring match.</p>
+                    <ul class="param-list">
+                        <li><code>query</code> (str) &mdash; Search term</li>
+                        <li><code>type</code> (str, optional) &mdash; Filter by dataset: <code>"movies"</code>, <code>"crypto"</code>, <code>"companies"</code>, <code>"games"</code>, <code>"universities"</code></li>
+                        <li><code>limit</code> (int) &mdash; Maximum results to return (default 20)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.entity(slug, *, type=None)</code>
+                    <span class="returns">dict | None</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Retrieve a single entity by its URL slug.</p>
+                    <ul class="param-list">
+                        <li><code>slug</code> (str) &mdash; Entity slug, e.g. <code>"inception-2010"</code> or <code>"bitcoin"</code></li>
+                        <li><code>type</code> (str, optional) &mdash; Which dataset to search (faster if specified)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.movies(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the movies dataset (154,965 films with ratings, votes, genres, and runtime).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.crypto(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the crypto dataset (15,261 tokens with price, all-time-high, and mortality status).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.companies(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the companies dataset (19,181 companies with country, industry, founding year).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.games(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the games dataset (19,189 games with IGDB ratings, genres, platforms).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.universities(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the universities dataset (27,099 institutions with country, city, student count).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>dropthe.streaming(limit=None, *, as_dataframe=False)</code>
+                    <span class="returns">list[dict] | DataFrame</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Load the streaming availability dataset (1,938 records across 20+ services and 50+ countries).</p>
+                    <ul class="param-list">
+                        <li><code>limit</code> (int, optional) &mdash; Maximum rows to return</li>
+                        <li><code>as_dataframe</code> (bool) &mdash; Return a pandas DataFrame instead of a list</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client -->
+        <section id="client">
+            <h2>DropTheClient</h2>
+
+            <p>For accessing articles, categories, and entity URLs from <a href="https://dropthe.org" target="_blank" rel="noopener">dropthe.org</a>, use the client class directly. It reads from the public WordPress REST API (no authentication required).</p>
+
+            <pre><code><span class="kw">from</span> dropthe <span class="kw">import</span> DropTheClient
+
+<span class="kw">with</span> DropTheClient() <span class="kw">as</span> client:
+    <span class="c"># Fetch recent articles</span>
+    articles = client.<span class="fn">articles</span>(per_page=<span class="n">5</span>)
+    <span class="kw">for</span> a <span class="kw">in</span> articles:
+        <span class="kw">print</span>(a[<span class="s">"title"</span>][<span class="s">"rendered"</span>])
+
+    <span class="c"># Search articles by keyword</span>
+    crypto_posts = client.<span class="fn">articles</span>(search=<span class="s">"bitcoin"</span>)
+
+    <span class="c"># Get a single article by slug</span>
+    post = client.<span class="fn">article</span>(<span class="s">"crypto-graveyard-dead-coins-data"</span>)
+
+    <span class="c"># List all content categories</span>
+    cats = client.<span class="fn">categories</span>()
+
+    <span class="c"># Build an entity URL</span>
+    url = client.<span class="fn">entity_url</span>(<span class="s">"inception-2010"</span>)
+    <span class="c"># https://dropthe.org/entity/inception-2010/</span></code></pre>
+
+            <h3>Client Methods</h3>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>client.articles(*, search=None, per_page=10, page=1, categories=None)</code>
+                    <span class="returns">list[dict]</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Fetch published articles. Supports search, pagination, and category filtering.</p>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>client.article(slug)</code>
+                    <span class="returns">dict | None</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Get a single article by its URL slug.</p>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>client.categories()</code>
+                    <span class="returns">list[dict]</span>
+                </div>
+                <div class="api-card-body">
+                    <p>List all content categories with their IDs, names, slugs, and article counts.</p>
+                </div>
+            </div>
+
+            <div class="api-card">
+                <div class="api-card-header">
+                    <code>client.entity_url(slug)</code>
+                    <span class="returns">str</span>
+                </div>
+                <div class="api-card-body">
+                    <p>Build the full DropThe.org URL for an entity slug.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pandas -->
+        <section id="pandas">
+            <h2>Pandas Integration</h2>
+
+            <p>Any dataset function accepts <code>as_dataframe=True</code> to return a pandas DataFrame. Requires the optional <code>pandas</code> extra.</p>
+
+            <pre><code><span class="kw">import</span> dropthe
+
+<span class="c"># Load movies as a DataFrame</span>
+df = dropthe.<span class="fn">movies</span>(limit=<span class="n">100</span>, as_dataframe=<span class="kw">True</span>)
+<span class="kw">print</span>(df[[<span class="s">"name"</span>, <span class="s">"rating"</span>, <span class="s">"genres"</span>]].head())
+
+<span class="c"># Filter highly rated movies</span>
+df[<span class="s">"rating"</span>] = df[<span class="s">"rating"</span>].astype(<span class="kw">float</span>)
+top_rated = df[df[<span class="s">"rating"</span>] >= <span class="n">8.0</span>]
+<span class="kw">print</span>(f<span class="s">"Found {len(top_rated)} movies rated 8.0+"</span>)
+
+<span class="c"># Crypto analysis</span>
+crypto_df = dropthe.<span class="fn">crypto</span>(as_dataframe=<span class="kw">True</span>)
+crypto_df[<span class="s">"pct_of_ath"</span>] = crypto_df[<span class="s">"pct_of_ath"</span>].astype(<span class="kw">float</span>)
+dead = crypto_df[crypto_df[<span class="s">"pct_of_ath"</span>] < <span class="n">1.0</span>]
+<span class="kw">print</span>(f<span class="s">"{len(dead)} tokens are 99%+ below their all-time high"</span>)</code></pre>
+        </section>
+
+        <!-- Data Sources -->
+        <section>
+            <h2>Data Sources and Methodology</h2>
+
+            <p>All data is aggregated from authoritative APIs and public databases, then enriched by DropThe's entity resolution pipeline. Sources include TMDb (movies, series, people), CoinGecko (cryptocurrencies), Wikidata (companies, universities), and IGDB (games).</p>
+
+            <p>Entity relationships in the knowledge graph are computed through automated linking: co-occurrence, structured metadata, and cross-dataset resolution. The full methodology is documented at <a href="https://dropthe.org/good/methodology/" target="_blank" rel="noopener">dropthe.org/good/methodology</a>.</p>
+        </section>
+
+        <!-- Links -->
+        <section id="links">
+            <h2>Links</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>URL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>DropThe.org</strong></td>
+                        <td><a href="https://dropthe.org" target="_blank" rel="noopener">dropthe.org</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Hub</strong></td>
+                        <td><a href="https://dropthe.org/data/" target="_blank" rel="noopener">dropthe.org/data</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>DropThe Studio</strong></td>
+                        <td><a href="https://dropthe.org/studio/" target="_blank" rel="noopener">dropthe.org/studio</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Methodology</strong></td>
+                        <td><a href="https://dropthe.org/good/methodology/" target="_blank" rel="noopener">dropthe.org/good/methodology</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>PyPI Package</strong></td>
+                        <td><a href="https://pypi.org/project/dropthe/" target="_blank" rel="nofollow noopener noreferrer">pypi.org/project/dropthe</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Source Code</strong></td>
+                        <td><a href="https://github.com/arnaudleroy-studio/dropthe-python" target="_blank" rel="noopener">github.com/arnaudleroy-studio/dropthe-python</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Open Datasets</strong></td>
+                        <td><a href="https://github.com/arnaudleroy-studio/dropthe-datasets-public" target="_blank" rel="noopener">github.com/arnaudleroy-studio/dropthe-datasets-public</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bug Tracker</strong></td>
+                        <td><a href="https://github.com/arnaudleroy-studio/dropthe-python/issues" target="_blank" rel="noopener">github.com/arnaudleroy-studio/dropthe-python/issues</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- License -->
+        <section>
+            <h2>License</h2>
+            <p>MIT License. See <a href="https://github.com/arnaudleroy-studio/dropthe-python/blob/main/LICENSE" target="_blank">LICENSE</a> for the full text.</p>
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <span>Built by <a href="https://dropthe.org" target="_blank" rel="noopener">DropThe</a></span>
+        <span><a href="https://github.com/arnaudleroy-studio/dropthe-python" target="_blank">Source on GitHub</a></span>
+    </div>
+</footer>
+
+</body>
+</html>
