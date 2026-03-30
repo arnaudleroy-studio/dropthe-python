@@ -36,7 +36,7 @@ all = ["pandas>=1.5.0"]
 
 [project.urls]
 Homepage = "https://dropthe.org"
-Documentation = "https://dropthe.org/good/methodology/"
+Documentation = "https://dropthe.readthedocs.io/"
 Repository = "https://github.com/arnaudleroy-studio/dropthe-python"
 "Data Hub" = "https://dropthe.org/data/"
 "Knowledge Graph" = "https://dropthe.org/data/statistics/"
